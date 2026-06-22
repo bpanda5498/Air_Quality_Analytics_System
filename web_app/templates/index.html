@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Air Quality Dashboard</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+            color:white;
+            min-height:100vh;
+            padding:30px;
+        }
+
+        .container{
+            width:95%;
+            margin:auto;
+        }
+
+        .top-bar{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:30px;
+        }
+
+        .dashboard-title{
+            font-size:38px;
+            font-weight:bold;
+        }
+
+        .subtitle{
+            color:#dcdcdc;
+            margin-top:5px;
+            font-size:14px;
+        }
+
+        .logout button{
+            background:#e74c3c;
+            border:none;
+            padding:12px 18px;
+            color:white;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:bold;
+            transition:0.3s;
+        }
+
+        .logout button:hover{
+            background:#ff5b4d;
+            transform:scale(1.03);
+        }
+
+        .card{
+            background: rgba(255,255,255,0.10);
+            backdrop-filter: blur(10px);
+            border-radius:20px;
+            padding:25px;
+            margin-bottom:30px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.25);
+        }
+
+        h2{
+            margin-bottom:20px;
+            color:#ffffff;
+        }
+
+        form{
+            display:flex;
+            flex-wrap:wrap;
+            gap:15px;
+            align-items:center;
+        }
+
+        label{
+            font-weight:bold;
+        }
+
+        select{
+            padding:12px;
+            border:none;
+            border-radius:10px;
+            min-width:180px;
+            outline:none;
+            background:rgba(255,255,255,0.2);
+            color:white;
+        }
+
+        option{
+            color:black;
+        }
+
+        button{
+            padding:12px 18px;
+            border:none;
+            border-radius:10px;
+            background:#00b894;
+            color:white;
+            cursor:pointer;
+            font-weight:bold;
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#00d1a0;
+            transform:scale(1.03);
+        }
+
+        .table-container{
+            max-height:400px;
+            overflow:auto;
+            margin-top:20px;
+            border-radius:15px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+            color:black;
+        }
+
+        th{
+            background:#00b894;
+            color:white;
+            position:sticky;
+            top:0;
+        }
+
+        th, td{
+            padding:12px;
+            border:1px solid #ddd;
+            text-align:center;
+        }
+
+        .tables{
+            display:flex;
+            gap:20px;
+            flex-wrap:wrap;
+        }
+
+        .tables .city-card{
+            flex:1;
+            min-width:300px;
+        }
+
+        .result-box{
+            margin-top:20px;
+            padding:20px;
+            border-radius:15px;
+            background: rgba(255,255,255,0.12);
+            text-align:center;
+        }
+
+        .result-box h3{
+            margin-top:10px;
+            color:#00ffbf;
+        }
+
+        .graph-container{
+            margin-top:20px;
+            background:white;
+            border-radius:15px;
+            padding:10px;
+        }
+
+        @media(max-width:768px){
+
+            .top-bar{
+                flex-direction:column;
+                gap:20px;
+                text-align:center;
+            }
+
+            form{
+                flex-direction:column;
+                align-items:stretch;
+            }
+
+            select, button{
+                width:100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- 🔹 Top Bar -->
+    <div class="top-bar">
+
+        <div>
+            <div class="dashboard-title">
+                Air Quality Dashboard
+            </div>
+
+            <div class="subtitle">
+                Analyze • Compare • Monitor Pollution Trends
+            </div>
+        </div>
+
+        <div class="logout">
+            <a href="/logout">
+                <button>Logout</button>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- 🔹 Single City Analysis -->
+    <div class="card">
+
+        <h2>Select City AQI Analysis</h2>
+
+        <form method="POST" action="/dashboard">
+
+            <label>Select City:</label>
+
+            <select name="city">
+
+                {% for c in cities %}
+
+                <option value="{{c}}"
+                {% if city==c %}selected{% endif %}>
+                    {{c}}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                Show AQI
+            </button>
+
+        </form>
+
+        {% if tables %}
+
+        <div class="table-container">
+            {{ tables|safe }}
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- 🔹 Compare Cities -->
+    <div class="card">
+
+        <h2>Compare Two Cities</h2>
+
+        <form method="POST" action="/compare">
+
+            <label>City 1:</label>
+
+            <select name="city1">
+
+                {% for c in cities %}
+                <option value="{{c}}">
+                    {{c}}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <label>City 2:</label>
+
+            <select name="city2">
+
+                {% for c in cities %}
+                <option value="{{c}}">
+                    {{c}}
+                </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                Compare AQI
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- 🔹 Comparison Tables -->
+    {% if table1 and table2 %}
+
+    <div class="card">
+
+        <h2>City-wise AQI Data</h2>
+
+        <div class="tables">
+
+            <div class="city-card">
+
+                <h3>{{ city1 }}</h3>
+
+                <div class="table-container">
+                    {{ table1|safe }}
+                </div>
+
+            </div>
+
+            <div class="city-card">
+
+                <h3>{{ city2 }}</h3>
+
+                <div class="table-container">
+                    {{ table2|safe }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- 🔹 Graph -->
+    {% if graph %}
+
+    <div class="card">
+
+        <h2>AQI Trend Visualization</h2>
+
+        <div class="graph-container">
+            {{ graph|safe }}
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- 🔹 AQI Result -->
+    {% if avg1 and avg2 %}
+
+    <div class="result-box">
+
+        <h2>Average AQI Comparison</h2>
+
+        <p>
+            {{ city1 }} Average AQI:
+            <b>{{ avg1 }}</b>
+        </p>
+
+        <p>
+            {{ city2 }} Average AQI:
+            <b>{{ avg2 }}</b>
+        </p>
+
+        <h3>
+            {{ result }}
+        </h3>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>
